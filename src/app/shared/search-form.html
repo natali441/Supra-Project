@@ -1,0 +1,35 @@
+<form [formGroup]="form" (ngSubmit)="submit()">
+  <div class="search-fields" [class.search-wide]="live()">
+    <div class="search-input">
+      <label [class.sr-only]="live()" for="recipe-query">რეცეპტის ძიება</label>
+      <div class="input-wrap">
+        <app-icon name="search" />
+        <input id="recipe-query" type="search" formControlName="query" maxlength="100"
+          [placeholder]="form.controls.mode.value === 'letter' ? 'მაგ. A' : 'მაგ. chicken'"
+          [attr.aria-invalid]="invalid()" [attr.aria-describedby]="invalid() ? 'query-error' : null">
+      </div>
+    </div>
+    @if (live()) {
+      <fieldset class="search-modes">
+        <legend class="sr-only">ძიების ტიპი</legend>
+        @for (mode of modes; track mode.value) {
+          <label>
+            <input type="radio" name="mode" formControlName="mode" [value]="mode.value">
+            <span>{{ mode.label }}</span>
+          </label>
+        }
+      </fieldset>
+    } @else {
+      <label class="sr-only" for="search-mode">ძიების ტიპი</label>
+      <select id="search-mode" formControlName="mode">
+        @for (mode of modes; track mode.value) {
+          <option [value]="mode.value">{{ mode.label }}</option>
+        }
+      </select>
+    }
+    <button class="button button-primary" type="submit">ძიება</button>
+  </div>
+  @if (invalid()) {
+    <p id="query-error" class="field-error" role="alert">ჩაწერე ერთი ლათინური ასო.</p>
+  }
+</form>

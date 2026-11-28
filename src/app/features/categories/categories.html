@@ -1,0 +1,23 @@
+<h1 class="page-title">კატეგორიები</h1>
+@if (categories$ | async; as state) {
+  @switch (state.status) {
+    @case ('loading') {
+      <app-status-message message="კატეგორიები იტვირთება…" />
+    }
+    @case ('error') {
+      <app-status-message message="კატეგორიები ვერ ჩაიტვირთა." [error]="true" [retryable]="true"
+        (retry)="refresh.next()" />
+    }
+    @case ('ready') {
+      @if (state.data.length) {
+        <div class="category-grid">
+          @for (category of state.data; track category.idCategory) {
+            <app-category-card [category]="category" />
+          }
+        </div>
+      } @else {
+        <app-status-message message="კატეგორიები ვერ მოიძებნა." />
+      }
+    }
+  }
+}

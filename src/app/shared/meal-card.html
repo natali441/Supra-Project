@@ -1,0 +1,18 @@
+@let item = meal();
+@let saved = favorites.has(item.idMeal);
+<article class="card meal-card">
+  <a class="meal-link" [routerLink]="['/meal', item.idMeal]">
+    <img class="recipe-photo" [appPhoto]="item.strMealThumb" width="320" height="320" alt="" loading="lazy">
+    <div class="meal-copy" lang="en">
+      <h3>{{ item.strMeal }}</h3>
+      @if (mealMeta(item); as meta) {
+        <p class="muted">{{ meta }}</p>
+      }
+    </div>
+  </a>
+  <button class="icon-button favorite-toggle" type="button"
+    [attr.aria-label]="'ფავორიტებში შენახვა: ' + item.strMeal"
+    [attr.aria-pressed]="saved" (click)="favorites.toggle(item.idMeal)">
+    <app-icon name="heart" [filled]="saved" />
+  </button>
+</article>

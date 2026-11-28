@@ -1,0 +1,113 @@
+<h1 class="page-title">რეცეპტების ძიება</h1>
+<app-search-form [query]="criteria().query" [mode]="criteria().mode" [live]="true" (search)="search($event)" />
+
+<div class="search-layout">
+  <aside class="card filters" aria-labelledby="filter-title">
+    <div class="filter-heading">
+      <h2 id="filter-title">ფილტრები</h2>
+      @if (criteria().category || criteria().area) {
+        <button type="button" class="text-button" (click)="clearFilters()">გასუფთავება</button>
+      }
+    </div>
+
+    <div class="filter-group" role="group" aria-labelledby="category-label">
+      <p class="field-label" id="category-label">კატეგორია</p>
+      @if (categories$ | async; as state) {
+        @switch (state.status) {
+          @case ('loading') {
+            <p class="muted" role="status">კატეგორიები იტვირთება…</p>
+          }
+          @case ('error') {
+            <app-status-message message="კატეგორიები ვერ ჩაიტვირთა." [error]="true" [retryable]="true"
+              (retry)="refreshCategories.next()" />
+          }
+          @case ('ready') {
+            <div class="filter-options" lang="en">
+              @for (category of state.data; track category.idCategory) {
+                <button type="button" class="pill" [attr.aria-pressed]="criteria().category === category.strCategory"
+                  (click)="setCategory(category.strCategory)">{{ category.strCategory }}</button>
+              } @empty {
+                <p lang="ka" class="muted">კატეგორიები ვერ მოიძებნა.</p>
+              }
+            </div>
+          }
+        }
+      }
+    </div>
+
+    <div class="filter-group">
+      @if (areas$ | async; as state) {
+        @switch (state.status) {
+          @case ('loading') {
+            <p class="muted" role="status">სამზარეულოები იტვირთება…</p>
+          }
+          @case ('error') {
+            <app-status-message message="სამზარეულოები ვერ ჩაიტვირთა." [error]="true" [retryable]="true"
+              (retry)="refreshAreas.next()" />
+          }
+          @case ('ready') {
+            @if (state.data.length) {
+              <label class="field-label" for="area">სამზარეულო</label>
+              @let selected = selectedArea(state.data);
+              <select id="area" #areaSelect (change)="setArea(areaSelect.value)">
+                <option value="" [selected]="!selected">ყველა</option>
+                @for (area of state.data; track area.strCountry || area.strArea) {
+                  @let value = area.strCountry || area.strArea;
+                  <option [value]="value" [selected]="selected === value" lang="en">
+                    {{ area.strArea }}{{ area.strCountry ? ' · ' + area.strCountry : '' }}
+                  </option>
+                }
+              </select>
+            } @else {
+              <p class="muted">სამზარეულოები ვერ მოიძებნა.</p>
+            }
+          }
+        }
+      }
+    </div>
+  </aside>
+
+  <section aria-labelledby="results-title" [hidden]="!valid()">
+    <h2 class="sr-only" id="results-title">ძიების შედეგები</h2>
+    @if (!searched()) {
+      <app-status-message message="ჩაწერე საძიებო სიტყვა ან აირჩიე ფილტრი." />
+    } @else {
+      @let state = sortedResults();
+      @switch (state.status) {
+        @case ('loading') {
+          <app-status-message message="რეცეპტები იტვირთება…" />
+        }
+        @case ('error') {
+          <app-status-message message="რეცეპტები ვერ ჩაიტვირთა." [error]="true" [retryable]="true"
+            (retry)="refreshResults.next()" />
+        }
+        @case ('ready') {
+          <div class="results-heading">
+            <p role="status"><strong>{{ state.data.length }} რეცეპტი</strong>
+              @if (criteria().query; as query) { <span class="muted"> · „<bdi>{{ query }}</bdi>“</span> }
+            </p>
+            @if (state.data.length > 1) {
+              <div class="sort">
+                <label for="sort">დალაგება</label>
+                <select id="sort" #sortSelect [value]="sort()"
+                  (change)="sort.set(sortSelect.value === 'desc' ? 'desc' : 'asc')">
+                  <option value="asc">სახელით A–Z</option>
+                  <option value="desc">სახელით Z–A</option>
+                </select>
+              </div>
+            }
+          </div>
+          @if (state.data.length) {
+            <div class="result-grid">
+              @for (meal of state.data; track meal.idMeal) {
+                <app-meal-card [meal]="meal" />
+              }
+            </div>
+          } @else {
+            <app-status-message message="რეცეპტი ვერ მოიძებნა. შეცვალე საძიებო სიტყვა ან ფილტრები." />
+          }
+        }
+      }
+    }
+  </section>
+</div>

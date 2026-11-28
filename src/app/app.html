@@ -1,0 +1,16 @@
+<a class="skip-link" href="#main-content">შინაარსზე გადასვლა</a>
+<app-header />
+<main id="main-content" class="container page" tabindex="-1">
+  @if (resolving()) {
+    <app-status-message message="რეცეპტი იტვირთება…" />
+  }
+  <div [hidden]="resolving()">
+    <router-outlet />
+  </div>
+</main>
+<footer class="footer">
+  <div class="container footer-inner">
+    <span>Supra · სასწავლო პროექტი</span>
+    <span>რეცეპტები და ფოტოები <a href="https://www.themealdb.com/">TheMealDB</a></span>
+  </div>
+</footer>

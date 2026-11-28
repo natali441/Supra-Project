@@ -1,0 +1,101 @@
+<section class="hero" aria-labelledby="home-title">
+  <div class="intro">
+    <p class="intro-label">რეცეპტები მსოფლიოს სხვადასხვა ქვეყნიდან</p>
+    <h1 id="home-title">რა მოვამზადოთ დღეს?</h1>
+    <p class="muted">მოძებნე კერძი სახელით, ინგრედიენტით ან პირველი ასოთი. საყვარელი რეცეპტები შეინახე ფავორიტებში.</p>
+    <app-search-form (search)="search($event)" />
+  </div>
+
+  <div class="random">
+    @if (random$ | async; as state) {
+      @switch (state.status) {
+        @case ('loading') {
+          <div class="feature-placeholder">
+            <app-status-message message="რეცეპტი იტვირთება…" />
+          </div>
+        }
+        @case ('error') {
+          <app-status-message message="რეცეპტი ვერ ჩაიტვირთა." [error]="true" [retryable]="true"
+            (retry)="refreshRandom.next()" />
+        }
+        @case ('ready') {
+          @if (state.data; as meal) {
+            <article class="card feature">
+              <img class="recipe-photo" [appPhoto]="meal.strMealThumb" [alt]="meal.strMeal" lang="en"
+                width="560" height="420" fetchpriority="high">
+              <div class="feature-copy">
+                <p class="feature-label">შემთხვევითი რეცეპტი</p>
+                <h2 lang="en">{{ meal.strMeal }}</h2>
+                @if (mealMeta(meal); as meta) {
+                  <p class="feature-meta muted" lang="en">{{ meta }}</p>
+                }
+                <div class="feature-actions">
+                  <a class="button button-dark" [routerLink]="['/meal', meal.idMeal]">რეცეპტის ნახვა</a>
+                  <button class="button button-outline" type="button" (click)="refreshRandom.next()">
+                    <app-icon name="refresh" /> სხვა რეცეპტი
+                  </button>
+                </div>
+              </div>
+            </article>
+          } @else {
+            <app-status-message message="რეცეპტი ვერ მოიძებნა." [retryable]="true" (retry)="refreshRandom.next()" />
+          }
+        }
+      }
+    }
+  </div>
+</section>
+
+<section class="home-section" aria-labelledby="home-categories">
+  <div class="section-heading">
+    <h2 id="home-categories">კატეგორიები</h2>
+    <a routerLink="/categories">ყველა კატეგორია <app-icon name="arrow" /></a>
+  </div>
+  @if (categories$ | async; as state) {
+    @switch (state.status) {
+      @case ('loading') {
+        <app-status-message message="კატეგორიები იტვირთება…" />
+      }
+      @case ('error') {
+        <app-status-message message="კატეგორიები ვერ ჩაიტვირთა." [error]="true" [retryable]="true"
+          (retry)="refreshCategories.next()" />
+      }
+      @case ('ready') {
+        <div class="category-grid">
+          @for (category of state.data; track category.idCategory) {
+            <app-category-card [category]="category" />
+          } @empty {
+            <app-status-message message="კატეგორიები ვერ მოიძებნა." />
+          }
+        </div>
+      }
+    }
+  }
+</section>
+
+<section class="home-section" aria-labelledby="home-areas">
+  <h2 id="home-areas">სამზარეულოები</h2>
+  <p class="muted">აირჩიე ქვეყანა და ნახე მისი კერძები.</p>
+  @if (areas$ | async; as state) {
+    @switch (state.status) {
+      @case ('loading') {
+        <app-status-message message="სამზარეულოები იტვირთება…" />
+      }
+      @case ('error') {
+        <app-status-message message="სამზარეულოები ვერ ჩაიტვირთა." [error]="true" [retryable]="true"
+          (retry)="refreshAreas.next()" />
+      }
+      @case ('ready') {
+        @if (state.data.length) {
+          <ul class="area-list" lang="en">
+            @for (area of state.data; track area.strCountry || area.strArea) {
+              <li><a class="pill" routerLink="/search" [queryParams]="{ a: area.strCountry || area.strArea }">{{ area.strArea }}</a></li>
+            }
+          </ul>
+        } @else {
+          <app-status-message message="სამზარეულოები ვერ მოიძებნა." />
+        }
+      }
+    }
+  }
+</section>

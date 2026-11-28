@@ -1,0 +1,66 @@
+.site-header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  min-height: 3.75rem;
+  padding-block: .4rem;
+}
+
+.brand, .favorite-count {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.brand {
+  font-size: 1.25rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .2rem;
+}
+
+nav a {
+  padding: .48rem .75rem;
+  border-radius: var(--radius);
+  color: var(--ink);
+  font-size: var(--text-small);
+  text-decoration: none;
+}
+
+nav a:hover, nav a.active {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+.favorite-count {
+  margin-inline-start: auto;
+  justify-content: center;
+  min-height: 2.25rem;
+  min-width: 3rem;
+  padding-inline: .55rem;
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  font-size: var(--text-small);
+}
+
+.favorite-count app-icon {
+  color: var(--accent);
+}
+
+@media (max-width: 620px) {
+  .header-inner { flex-wrap: wrap; gap: .35rem 1rem; }
+  nav { order: 1; width: 100%; margin-inline-start: -.35rem; }
+  nav a { padding: .52rem .4rem; }
+}

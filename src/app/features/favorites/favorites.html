@@ -1,0 +1,54 @@
+<div class="favorites-heading">
+  <div>
+    <h1>ჩემი ფავორიტები</h1>
+    <p class="muted">ფავორიტები ამ ბრაუზერში ინახება.</p>
+  </div>
+  @if (favorites.count()) {
+    <button class="button button-outline" type="button" (click)="clear()">ყველას წაშლა</button>
+  }
+</div>
+
+@if (!favorites.count()) {
+  <div class="card empty">
+    <p>ჯერ არცერთი რეცეპტი არ შეგინახავს.</p>
+    <a class="button button-dark" routerLink="/search">რეცეპტების ძიება</a>
+  </div>
+} @else {
+  @let state = recipes();
+  @if (state.status === 'loading') {
+    <app-status-message message="შენახული რეცეპტები იტვირთება…" />
+  } @else if (state.status === 'ready') {
+    @if (hadErrors()) {
+      <app-status-message message="ზოგი შენახული რეცეპტი ვერ ჩაიტვირთა." [error]="true" [retryable]="true"
+        (retry)="refresh.next()" />
+    }
+    <ul class="favorites-list">
+      @for (entry of state.data; track entry.id) {
+        <li class="card favorite-row">
+          @if (entry.meal; as meal) {
+            <img [appPhoto]="meal.strMealThumb" width="104" height="84" alt="" loading="lazy">
+            <div class="favorite-copy" lang="en">
+              <h2>{{ meal.strMeal }}</h2>
+              @if (mealMeta(meal); as meta) { <p class="muted">{{ meta }}</p> }
+            </div>
+          } @else {
+            <div class="favorite-copy unavailable">
+              <h2>{{ entry.failed ? 'რეცეპტი ვერ ჩაიტვირთა' : 'რეცეპტი ვერ მოიძებნა' }}</h2>
+            </div>
+          }
+          <div class="favorite-actions">
+            @if (entry.meal; as meal) {
+              <a class="button button-dark" [routerLink]="['/meal', entry.id]"
+                [attr.aria-label]="'რეცეპტის ნახვა: ' + meal.strMeal">ნახვა</a>
+            }
+            <button class="icon-button" type="button"
+              [attr.aria-label]="entry.meal ? 'ფავორიტებიდან წაშლა: ' + entry.meal.strMeal : 'ფავორიტებიდან წაშლა'"
+              (click)="favorites.remove(entry.id)">
+              <app-icon name="trash" />
+            </button>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+}

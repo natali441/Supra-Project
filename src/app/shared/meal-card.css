@@ -1,0 +1,27 @@
+:host { min-width: 0; }
+
+.meal-card { position: relative; height: 100%; }
+
+.meal-link {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.meal-link:hover h3 { color: var(--accent-ink); text-decoration: underline; }
+
+.recipe-photo { border-radius: var(--radius-card) var(--radius-card) 0 0; }
+
+.meal-copy { padding: .7rem .8rem; overflow-wrap: anywhere; }
+
+h3 { font-size: .96rem; }
+p { margin: .22rem 0 0; font-size: var(--text-small); }
+
+.favorite-toggle {
+  position: absolute;
+  top: .5rem;
+  right: .5rem;
+  border-radius: 50%;
+}
